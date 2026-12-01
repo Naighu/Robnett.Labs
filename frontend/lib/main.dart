@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:robnett_labs/core/themes/app_theme.dart';
-import 'package:robnett_labs/features/workspace/presentation/screens/workspace.screen.dart';
+import 'package:robnett_labs/features/workspace/presentation/screens/workspace_screen.dart';
 
 void main() {
   runApp(const MyApp());

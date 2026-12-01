@@ -1,4 +1,6 @@
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:robnett_labs/core/themes/app_design_constants.dart';
 
 import 'app_colors.dart';
 import 'app_theme_extension.dart';
@@ -82,7 +84,6 @@ abstract final class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      fontFamily: 'Inter',
 
       scaffoldBackgroundColor: colors.canvas,
       canvasColor: colors.canvas,
@@ -93,10 +94,8 @@ abstract final class AppTheme {
       extensions: [colors],
     );
 
-    final text = base.textTheme.apply(
-      bodyColor: colors.textBody,
-      displayColor: colors.textPrimary,
-    );
+    final inter = GoogleFonts.interTextTheme(base.textTheme)
+        .apply(bodyColor: colors.textBody, displayColor: colors.textPrimary);
 
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(6),
@@ -110,18 +109,16 @@ abstract final class AppTheme {
     }
 
     return base.copyWith(
-      textTheme: text,
+      textTheme: inter,
 
       // App bar
       appBarTheme: AppBarThemeData(
         backgroundColor: colors.panel,
         foregroundColor: colors.textPrimary,
-        surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        toolbarHeight: 48,
-        titleTextStyle: TextStyle(
-          fontFamily: 'Inter',
+        toolbarHeight: AppDesignConstants.toolbarHeight,
+        titleTextStyle: GoogleFonts.inter(
           fontSize: 16,
           fontWeight: FontWeight.w700,
           color: colors.textPrimary,
