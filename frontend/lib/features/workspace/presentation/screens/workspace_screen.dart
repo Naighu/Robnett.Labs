@@ -2,7 +2,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:robnett_labs/core/themes/app_design_constants.dart';
 import 'package:robnett_labs/core/themes/app_theme_extension.dart';
-import 'package:robnett_labs/features/workspace/presentation/widgets/workspace.dart';
+import 'package:robnett_labs/features/workspace/presentation/widgets/workspace_area.dart';
 import 'package:robnett_labs/features/workspace/presentation/widgets/workspace_appbar.dart';
 
 import '../widgets/device_library.dart';
@@ -26,7 +26,7 @@ class WorkspaceScreen extends StatelessWidget {
             Expanded(child: DeviceLibrary()),
 
             //workspace
-            Expanded(flex: 5, child: Workspace()),
+            Expanded(flex: 5, child: WorkspaceArea()),
             //Device Inspector
           ],
         ),

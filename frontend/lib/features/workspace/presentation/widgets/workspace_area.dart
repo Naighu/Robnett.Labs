@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:robnett_labs/core/themes/app_theme_extension.dart';
+import 'package:robnett_labs/features/topology/presentation/screens/topology_canvas.dart';
 
-class Workspace extends StatelessWidget {
-  const Workspace({super.key});
+class WorkspaceArea extends StatelessWidget {
+  const WorkspaceArea({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -10,10 +11,7 @@ class Workspace extends StatelessWidget {
       color: context.colors.canvas,
       child: CustomPaint(
         painter: WorkspaceGridPainter(gridColor: context.colors.grid),
-        child: const SizedBox.expand(child: Stack(children: [
-              
-            ],
-          )),
+        child: TopologyCanvas(),
       ),
     );
   }

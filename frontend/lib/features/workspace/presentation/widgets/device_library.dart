@@ -40,19 +40,17 @@ class DeviceLibrary extends StatelessWidget {
     );
   }
 
-  Container _deviceCategory(
+  Widget _deviceCategory(
     BuildContext context,
     String title, {
     bool showTitle = true,
   }) {
-    return Container(
-      height: 40,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.all(Radius.circular(8)),
-        color: context.colors.elevated,
-      ),
-
+    return SizedBox(
       child: ListTile(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(8)),
+          side: BorderSide(color: context.colors.elevated),
+        ),
         onTap: () {},
         leading: Icon(Icons.add),
         title: showTitle
