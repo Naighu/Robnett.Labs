@@ -1,53 +1,65 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:robnett_labs/core/themes/app_theme_extension.dart';
-import 'package:robnett_labs/features/topology/domain/models/devices/switch.dart';
-import 'package:robnett_labs/features/topology/domain/models/network_port.dart';
-import 'package:robnett_labs/features/topology/presentation/widgets/devices/network_switch.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:robnett_labs/features/topology/presentation/widgets/devices/network_device_widget.dart';
 
-class TopologyCanvas extends StatefulWidget {
+import '../providers/topology_provider.dart';
+
+class TopologyCanvas extends ConsumerStatefulWidget {
   const TopologyCanvas({super.key});
 
   @override
-  State<TopologyCanvas> createState() => _TopologyCanvasState();
+  ConsumerState<TopologyCanvas> createState() => _TopologyCanvasState();
 }
 
-class _TopologyCanvasState extends State<TopologyCanvas> {
-  bool isExpanded = false;
+class _TopologyCanvasState extends ConsumerState<TopologyCanvas> {
+  final Set<String> expandedDevices = {};
+
+  void toggleExpanded(String deviceId) {
+    setState(() {
+      if (expandedDevices.contains(deviceId)) {
+        expandedDevices.remove(deviceId);
+      } else {
+        expandedDevices.add(deviceId);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final networkSwitch = NetworkSwitch(
-      id: 'switch-1',
-      name: 'Switch-01',
-      x: 160,
-      y: 90,
-      ports: List.generate(
-        8,
-        (index) => NetworkPort(
-          name: 'Ethernet$index',
-          shortName: 'e$index',
-          adapterNumber: 0,
-          portNumber: index,
-        ),
-      ),
-    );
+    final devices = ref.watch(topologyProvider);
 
     return Stack(
       fit: StackFit.expand,
       children: [
-        Positioned(
-          left: networkSwitch.x,
-          top: networkSwitch.y,
-          child: InkWell(
-            onTap: () {
-              setState(() {
-                isExpanded = !isExpanded;
-              });
-            },
-            child: isExpanded
-                ? NetworkSwitchWidget.expanded(networkSwitch: networkSwitch)
-                : NetworkSwitchWidget.normal(networkSwitch: networkSwitch),
+        for (final device in devices)
+          Positioned(
+            key: ValueKey(device.id),
+            left: device.x,
+            top: device.y,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.grab,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+
+                onTap: () => toggleExpanded(device.id),
+
+                onPanUpdate: (details) {
+                  ref
+                      .read(topologyProvider.notifier)
+                      .moveDevice(
+                        device.id,
+                        details.delta.dx,
+                        details.delta.dy,
+                      );
+                },
+
+                child: NetworkDeviceWidget(
+                  device: device,
+                  isExpanded: expandedDevices.contains(device.id),
+                ),
+              ),
+            ),
           ),
-        ),
       ],
     );
   }

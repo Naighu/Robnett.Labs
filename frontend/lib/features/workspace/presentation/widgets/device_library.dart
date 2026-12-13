@@ -1,14 +1,20 @@
 import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:robnett_labs/core/themes/app_design_constants.dart';
 import 'package:robnett_labs/core/themes/app_theme_extension.dart';
+import 'package:robnett_labs/features/topology/domain/enums/device_type.dart';
+import 'package:robnett_labs/features/topology/domain/factories/network_device_factory.dart';
+import 'package:robnett_labs/features/topology/domain/models/devices/network_device.dart';
+import 'package:robnett_labs/features/topology/presentation/providers/topology_provider.dart';
+import 'package:uuid/uuid.dart';
 
-class DeviceLibrary extends StatelessWidget {
+class DeviceLibrary extends ConsumerWidget {
   const DeviceLibrary({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, ref) {
     return LayoutBuilder(
       builder: (context, constraints) {
         bool showTitle = constraints.maxWidth > 130;
@@ -25,12 +31,42 @@ class DeviceLibrary extends StatelessWidget {
                 children: [
                   AppDesignConstants.sizedBox,
                   Text("DEVICE LIBRARY", style: context.textTheme.labelSmall),
-                  _deviceCategory(context, "Router", showTitle: showTitle),
-                  _deviceCategory(context, "Switches", showTitle: showTitle),
-                  _deviceCategory(context, "End Devices", showTitle: showTitle),
-                  _deviceCategory(context, "Firewalls", showTitle: showTitle),
-                  _deviceCategory(context, "Servers", showTitle: showTitle),
-                  _deviceCategory(context, "Cloud", showTitle: showTitle),
+                  _deviceCategory(
+                    context,
+                    ref,
+                    DeviceType.router,
+                    showTitle: showTitle,
+                  ),
+                  _deviceCategory(
+                    context,
+                    ref,
+                    DeviceType.networkSwitch,
+                    showTitle: showTitle,
+                  ),
+                  _deviceCategory(
+                    context,
+                    ref,
+                    DeviceType.router,
+                    showTitle: showTitle,
+                  ),
+                  _deviceCategory(
+                    context,
+                    ref,
+                    DeviceType.networkSwitch,
+                    showTitle: showTitle,
+                  ),
+                  _deviceCategory(
+                    context,
+                    ref,
+                    DeviceType.networkSwitch,
+                    showTitle: showTitle,
+                  ),
+                  _deviceCategory(
+                    context,
+                    ref,
+                    DeviceType.networkSwitch,
+                    showTitle: showTitle,
+                  ),
                 ],
               ),
             ),
@@ -42,7 +78,8 @@ class DeviceLibrary extends StatelessWidget {
 
   Widget _deviceCategory(
     BuildContext context,
-    String title, {
+    WidgetRef ref,
+    DeviceType device, {
     bool showTitle = true,
   }) {
     return SizedBox(
@@ -51,11 +88,13 @@ class DeviceLibrary extends StatelessWidget {
           borderRadius: BorderRadius.all(Radius.circular(8)),
           side: BorderSide(color: context.colors.elevated),
         ),
-        onTap: () {},
+        onTap: () {
+          addDevice(ref, device);
+        },
         leading: Icon(Icons.add),
         title: showTitle
             ? Text(
-                title,
+                device.toString(),
                 style: context.textTheme.bodySmall?.copyWith(
                   color: context.colors.deviceLabel,
                 ),
@@ -63,5 +102,21 @@ class DeviceLibrary extends StatelessWidget {
             : null,
       ),
     );
+  }
+
+  void addDevice(WidgetRef ref, DeviceType type) {
+    final devices = ref.read(topologyProvider);
+
+    final id = const Uuid().v4();
+
+    final device = NetworkDeviceFactory.create(
+      type: type,
+      id: id,
+      name: '${type.name}-${id.substring(0, 6)}',
+      x: 100 + (devices.length % 5) * 40.0,
+      y: 100 + (devices.length % 5) * 40.0,
+    );
+
+    ref.read(topologyProvider.notifier).addDevice(device);
   }
 }
